@@ -1,7 +1,7 @@
 import logging
 from typing import Callable, Optional
 
-from gi.repository import Gdk, Gtk
+from gi.repository import Gdk, Gtk, GLib
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ class ClipboardMonitor:
         """Start polling the clipboard for changes as a fallback mechanism."""
         # Some applications don't trigger owner-change properly
         # Polling every 500ms ensures we catch all copy actions
-        self._polling_id = Gdk.threads_add_timeout(GLib.PRIORITY_DEFAULT, 500, self._poll_clipboard)
+        self._polling_id = GLib.timeout_add(500, self._poll_clipboard)
         logger.debug("Clipboard polling started.")
 
     def _poll_clipboard(self):
