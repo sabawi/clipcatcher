@@ -96,10 +96,15 @@ class MainWindow(Gtk.ApplicationWindow):
         # Enable search via the TreeView as well
         self.treeview.set_search_entry(self.search_entry)
 
-        # Column for preview
+        # Column for preview with proper font and visibility settings
         self.renderer_text = Gtk.CellRendererText()
         self.renderer_text.set_property("ellipsize", Pango.EllipsizeMode.END)
+        # Set font size and ensure text is visible
+        self.renderer_text.set_property("font", "Sans 11")
+        self.renderer_text.set_property("foreground", "#000000")
         self.column_text = Gtk.TreeViewColumn("Content", self.renderer_text, text=0)
+        self.column_text.set_expand(True)
+        self.column_text.set_sizing(Gtk.TreeViewColumnSizing.AUTOSIZE)
         self.treeview.append_column(self.column_text)
 
         self.scrolled_window.add(self.treeview)
