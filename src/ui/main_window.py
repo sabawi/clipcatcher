@@ -30,14 +30,16 @@ class MainWindow(Gtk.ApplicationWindow):
     The main application window displaying the clipboard history.
     """
 
-    def __init__(self, app, history_manager):
+    def __init__(self, application, history_manager):
         """
         Initialize the MainWindow.
 
-        :param app: The Gtk.Application instance.
+        :param application: The Gtk.Application instance.
         :param history_manager: Instance of HistoryManager to interact with data.
         """
-        super().__init__(application=app, title="Clipboard History")
+        super().__init__(application=application, title="Clipboard History")
+        
+        self.app = application
         
         self.app = app
         self.history_manager = history_manager
