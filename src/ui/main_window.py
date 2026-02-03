@@ -40,8 +40,6 @@ class MainWindow(Gtk.ApplicationWindow):
         super().__init__(application=application, title="Clipboard History")
         
         self.app = application
-        
-        self.app = app
         self.history_manager = history_manager
         
         # Initialize a lock for thread-safe access to history data.
