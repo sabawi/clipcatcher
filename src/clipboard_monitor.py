@@ -57,6 +57,7 @@ class ClipboardMonitor:
             clipboard (Gtk.Clipboard): The clipboard object.
             event (Gdk.EventOwnerChange): The event data.
         """
+        logger.info("Clipboard trigger captured: owner-change signal received")
         # Use request_text() to initiate an asynchronous retrieval.
         # This avoids blocking the GTK main loop and prevents potential
         # deadlock states with the clipboard owner.
@@ -73,6 +74,7 @@ class ClipboardMonitor:
         # Process only if text was successfully retrieved and it differs from
         # the last known state. This prevents redundant processing or empty signals.
         if text and text != self._previous_text:
+            logger.info(f"Clipboard trigger captured: new text content detected (length: {len(text)})")
             logger.debug("Clipboard content changed.")
             self._previous_text = text
             try:
