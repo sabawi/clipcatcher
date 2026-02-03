@@ -99,12 +99,15 @@ class MainWindow(Gtk.ApplicationWindow):
         # Column for preview with proper font and visibility settings
         self.renderer_text = Gtk.CellRendererText()
         self.renderer_text.set_property("ellipsize", Pango.EllipsizeMode.END)
-        # Set font size and ensure text is visible
+        # Set font size and ensure text is visible with proper weight
         self.renderer_text.set_property("font", "Sans 11")
         self.renderer_text.set_property("foreground", "#000000")
+        self.renderer_text.set_property("weight", Pango.Weight.NORMAL)
+        self.renderer_text.set_property("size-points", 11)
         self.column_text = Gtk.TreeViewColumn("Content", self.renderer_text, text=0)
         self.column_text.set_expand(True)
         self.column_text.set_sizing(Gtk.TreeViewColumnSizing.AUTOSIZE)
+        self.column_text.set_min_width(500)
         self.treeview.append_column(self.column_text)
 
         self.scrolled_window.add(self.treeview)
@@ -231,6 +234,9 @@ class MainWindow(Gtk.ApplicationWindow):
         # Re-enable widgets
         self.search_entry.set_sensitive(True)
         self.clear_button.set_sensitive(True)
+        
+        # Force the treeview to redraw to ensure visibility
+        self.treeview.queue_draw()
 
     def _on_load_error(self, search_id):
         """
