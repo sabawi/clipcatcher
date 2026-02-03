@@ -26,7 +26,9 @@ class ClipboardMonitor:
         self.clipboard = clipboard
         self.callback = callback
         self._previous_text = None
+        self._polling_id = None
         self.connect_signals()
+        self.start_polling()
 
     def connect_signals(self):
         """Connect to the 'owner-change' signal of the clipboard."""
@@ -34,6 +36,18 @@ class ClipboardMonitor:
         # when another application takes ownership of the clipboard.
         self.clipboard.connect('owner-change', self.on_clipboard_changed)
         logger.debug("Clipboard signal connected.")
+
+    def start_polling(self):
+        """Start polling the clipboard for changes as a fallback mechanism."""
+        # Some applications don't trigger owner-change properly
+        # Polling every 500ms ensures we catch all copy actions
+        self._polling_id = Gdk.threads_add_timeout(GLib.PRIORITY_DEFAULT, 500, self._poll_clipboard)
+        logger.debug("Clipboard polling started.")
+
+    def _poll_clipboard(self):
+        """Poll the clipboard for text changes."""
+        self.clipboard.request_text(self._on_text_received)
+        return True  # Continue polling
 
     def on_clipboard_changed(self, clipboard, event):
         """
@@ -65,3 +79,10 @@ class ClipboardMonitor:
                 self.callback(text)
             except Exception as e:
                 logger.error(f"Error in clipboard callback: {e}", exc_info=True)
+
+    def stop(self):
+        """Stop the clipboard monitoring."""
+        if self._polling_id:
+            GLib.source_remove(self._polling_id)
+            self._polling_id = None
+            logger.debug("Clipboard polling stopped.")
