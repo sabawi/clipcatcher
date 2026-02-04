@@ -1,6 +1,6 @@
 # requirements.txt
 #
-# This file lists the external Python dependencies required for the 
+# This file lists the external Python dependencies required for the
 # Gnome Clipboard History Manager project.
 #
 # Installation:
@@ -8,14 +8,12 @@
 #
 # Alternatively, on Debian/Ubuntu-based systems, ensure system-level
 # dependencies are installed first:
-#   sudo apt-get install python3-gi gir1.2-gtk-3.0
+#   sudo apt-get install python3-gi gir1.2-gtk-3.0 python3-dev libcairo2-dev pkg-config
 
 # PyGObject provides Python bindings for GObject libraries, including GTK+ and Gdk.
-# It is essential for creating the native GNOME desktop interface and 
+# It is essential for creating the native GNOME desktop interface and
 # interacting with the clipboard via Gdk.Clipboard.
-PyGObject>=3.42.0
+PyGObject==3.54.5
 
-# pyuic5 is listed conditionally if .ui files were used for Glade design,
-# but since we are building the UI programmatically in Python/PyGObject,
-# it is not strictly required. It is kept commented out for reference.
-# pyuic5
+# pycairo is required for PyGObject to work with Cairo graphics
+pycairo==1.29.0
