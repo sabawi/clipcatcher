@@ -56,6 +56,9 @@ class MainWindow(Gtk.ApplicationWindow):
         self.set_default_size(600, 400)
         self.set_border_width(10)
         
+        # Apply CSS styling for visibility
+        self._apply_css_styling()
+        
         # Setup the UI components
         self.setup_ui()
         
@@ -66,6 +69,82 @@ class MainWindow(Gtk.ApplicationWindow):
         self.connect("destroy", self.on_destroy)
 
         logger.info("MainWindow initialized.")
+
+    def _apply_css_styling(self):
+        """
+        Apply explicit GTK CSS styling to ensure text visibility.
+        Sets dark text on white background with readable font size.
+        """
+        css_provider = Gtk.CssProvider()
+        css_data = b"""
+        /* Main window background */
+        window {
+            background-color: #ffffff;
+        }
+        
+        /* TreeView styling */
+        treeview {
+            background-color: #ffffff;
+            color: #000000;
+            font-size: 11pt;
+        }
+        
+        /* TreeView rows */
+        treeview.view {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        
+        /* Selected row */
+        treeview:selected {
+            background-color: #4a90d9;
+            color: #ffffff;
+        }
+        
+        /* TreeView cells */
+        treeview.view cell {
+            color: #000000;
+            background-color: #ffffff;
+        }
+        
+        /* Entry/search styling */
+        entry {
+            background-color: #ffffff;
+            color: #000000;
+            font-size: 11pt;
+        }
+        
+        /* Button styling */
+        button {
+            background-color: #f0f0f0;
+            color: #000000;
+            font-size: 11pt;
+        }
+        
+        /* Label styling */
+        label {
+            color: #000000;
+            font-size: 11pt;
+        }
+        
+        /* Scrolled window */
+        scrolledwindow {
+            background-color: #ffffff;
+        }
+        """
+        css_provider.load_from_data(css_data)
+        
+        # Apply CSS to the default screen
+        screen = Gdk.Screen.get_default()
+        if screen:
+            style_context = Gtk.StyleContext()
+            style_context.add_provider_for_screen(
+                screen,
+                css_provider,
+                Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            )
+        
+        logger.debug("CSS styling applied for text visibility.")
 
     def setup_ui(self):
         """
