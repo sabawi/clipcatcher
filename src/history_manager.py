@@ -5,6 +5,10 @@ from pathlib import Path
 from typing import List, Any
 
 logger = logging.getLogger(__name__)
+# Maximum number of characters from a clipboard entry that will be written to the log.
+# This prevents extremely large clipboard items (e.g., large blocks of code or binary data)
+# from flooding the log file while still giving developers useful debugging information.
+_LOG_CONTENT_MAX = 200
 
 DEFAULT_MAX_SIZE = 50
 DEFAULT_STORAGE_PATH = os.path.expanduser("~/.local/share/clipboard_history/history.json")
@@ -42,8 +46,22 @@ class HistoryManager:
         
         :param text: The text content to add.
         """
-        if not text or not isinstance(text, str):
+        if self._history and self._history[0] == text:
             return
+
+        # ----------------------------------------------------------------------
+        # LOGGING: Record the exact content that is about to be added to history.
+        # ----------------------------------------------------------------------
+        # Represent the string safely (so newlines, tabs, etc., are visible) and
+        # truncate it if it exceeds the configured limit.
+        displayed = repr(text)
+        if len(displayed) > _LOG_CONTENT_MAX:
+            displayed = displayed[:_LOG_CONTENT_MAX] + "...[]"
+        logger.info(f"Clipboard item added to history: {displayed}")
+
+        self._history.insert(0, text)
+        self._enforce_max_size()
+        self.save_to_disk()
 
         # Avoid duplicates at the top of the stack
         if self._history and self._history[0] == text:
