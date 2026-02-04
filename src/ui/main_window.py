@@ -68,6 +68,9 @@ class MainWindow(Gtk.ApplicationWindow):
         # Guard against double initialization
         self._ui_initialized = False
 
+        # xdotool availability cache (None = not checked yet, True/False = result)
+        self._xdotool_available = None
+
         # Sidebar panel configuration - window always visible
         self.set_default_size(350, 800)  # Narrower, taller like a sidebar
         self.set_border_width(5)
