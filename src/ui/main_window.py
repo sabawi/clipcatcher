@@ -101,7 +101,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self.renderer_text.set_property("ellipsize", Pango.EllipsizeMode.END)
         # Set font size and ensure text is visible with proper weight
         self.renderer_text.set_property("font", "Sans 11")
-        self.renderer_text.set_property("foreground", "#000000")
+        self.renderer_text.set_property("foreground", "black")
         self.renderer_text.set_property("weight", Pango.Weight.NORMAL)
         self.renderer_text.set_property("size-points", 11)
         self.column_text = Gtk.TreeViewColumn("Content", self.renderer_text, text=0)
