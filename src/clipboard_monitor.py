@@ -27,8 +27,8 @@ class ClipboardMonitor:
         self.callback = callback
         self._previous_text = None
         self._polling_id = None
-        self.connect_signals()
-        self.start_polling()
+        # Note: connect_signals() should be called explicitly by the caller
+        # to avoid duplicate connections if the monitor is recreated
 
     def connect_signals(self):
         """Connect to the 'owner-change' signal of the clipboard."""
@@ -39,15 +39,40 @@ class ClipboardMonitor:
 
     def start_polling(self):
         """Start polling the clipboard for changes as a fallback mechanism."""
-        # Some applications don't trigger owner-change properly
-        # Polling every 500ms ensures we catch all copy actions
-        self._polling_id = GLib.timeout_add(500, self._poll_clipboard)
-        logger.debug("Clipboard polling started.")
+        # Poll more frequently (200ms) to catch rapid copy actions
+        # This is especially important on Wayland where clipboard access is restricted
+        self._polling_id = GLib.timeout_add(200, self._poll_clipboard)
+        logger.debug("Clipboard polling started (200ms interval).")
 
     def _poll_clipboard(self):
         """Poll the clipboard for text changes."""
-        self.clipboard.request_text(self._on_text_received)
+        try:
+            # Request text from clipboard - this works on Wayland when window is visible
+            self.clipboard.request_text(self._on_text_received_poll)
+        except Exception as e:
+            logger.debug(f"Clipboard poll error: {e}")
         return True  # Continue polling
+
+    def _on_text_received_poll(self, clipboard, text):
+        """
+        Callback for polled clipboard checks (background monitoring).
+        This is separate from signal-triggered checks for better debugging.
+        """
+        if text:
+            if text != self._previous_text:
+                logger.info(f"POLL DETECTED: New text content (length: {len(text)})")
+                logger.debug(f"Poll detected clipboard change: {repr(text[:30])}")
+                self._previous_text = text
+                try:
+                    self.callback(text)
+                except Exception as e:
+                    logger.error(f"Error in clipboard callback: {e}", exc_info=True)
+            else:
+                # Same text as before, no change
+                pass
+        else:
+            # No text in clipboard
+            pass
 
     def on_clipboard_changed(self, clipboard, event):
         """

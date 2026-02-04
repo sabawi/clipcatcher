@@ -63,14 +63,6 @@ class HistoryManager:
         self._enforce_max_size()
         self.save_to_disk()
 
-        # Avoid duplicates at the top of the stack
-        if self._history and self._history[0] == text:
-            return
-
-        self._history.insert(0, text)
-        self._enforce_max_size()
-        self.save_to_disk()
-
     def get_history(self) -> List[str]:
         """
         Get the current list of history items.
