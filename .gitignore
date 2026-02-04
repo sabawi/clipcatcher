@@ -21,6 +21,9 @@ ENV/
 app_startup_error.log
 coding_agent.log
 
+# Project context
+project_context.json
+
 # RAICA
 .raica/
 
