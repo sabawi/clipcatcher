@@ -377,19 +377,19 @@ class ClipboardApp(Gtk.Application):
         Handle the window destroy event.
 
         Ensures history is saved to disk before the application fully quits.
-        Note: While do_shutdown is the safer catch-all, this handles immediate
-        window closure requests manually.
         """
-        logger.info("Window destroyed. Saving history...")
+        logger.info("Window destroyed. Saving history and quitting...")
         try:
             if self.history_manager:
                 self.history_manager.save_to_disk()
         except Exception as e:
             logger.error(f"Failed to save history on exit: {e}")
         finally:
-            # CRITICAL: Set main_window to None so it can be recreated
-            logger.info("Clearing main_window reference")
+            # Clear main_window reference
+            logger.info("Clearing main_window reference and quitting app")
             self.main_window = None
+            # Quit the application
+            self.quit()
 
     def main(self):
         """

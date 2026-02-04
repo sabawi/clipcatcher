@@ -1047,12 +1047,12 @@ class MainWindow(Gtk.ApplicationWindow):
 
     def _on_delete_event(self, widget, event):
         """
-        Handle window close button - prevent closing, just minimize or do nothing.
-        For sidebar panel mode, we keep the window always visible.
+        Handle window close button - properly quit the application.
         """
-        logger.debug("Delete event received - keeping window open (sidebar mode)")
-        # Return True to prevent the window from being destroyed
-        return True
+        logger.info("Delete event received - quitting application")
+        # Return False to allow the window to be destroyed
+        # The destroy signal will trigger cleanup and app quit
+        return False
 
     def position_on_right_side(self):
         """Position the window on the right side of the screen."""
